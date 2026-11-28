@@ -1,0 +1,15 @@
+# Visual Studio
+.vs/
+*.user
+
+# Сборка CMake
+out/
+build/
+CMakeUserPresets.json
+
+# vcpkg (сам инструмент и установленные пакеты)
+vcpkg/
+vcpkg_installed/
+
+# Прочее
+*.log
