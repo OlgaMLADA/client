@@ -1,7 +1,7 @@
 #include "client.h"
 #include <cstring>
 
-GameClient::GameClient(net::io_contex& io, const std::string& host, //Конструктор принимает: io — ссылку на io_context(event loop, общий с приложением);
+GameClient::GameClient(net::io_context& io, const std::string& host, //Конструктор принимает: io — ссылку на io_context(event loop, общий с приложением);
 	std::uint16_t tcp_port, std::uint16_t udp_port)					//host — адрес сервера(строка); tcp_port — порт TCP(команды / вход);
 																	//udp_port — порт UDP(снимки мира).
 	: io_(io),
@@ -10,11 +10,11 @@ GameClient::GameClient(net::io_contex& io, const std::string& host, //Конст
 
 	server_udp_(net::ip::make_address(host), udp_port) { //Сразу строим udp::endpoint сервера: IP из строки host + udp_port. Пригодится для async_send_to.
 	tcp::resolver resolver(io); //Локальный резолвер DNS (живёт только в конструкторе).
-	tcp_endpoints_ = resolver.resolver(host, std::to_string(tcp_port)); //Синхронно резолвим host:tcp_port в список endpoint'ов 
+	tcp_endpoints_ = resolver.resolve(host, std::to_string(tcp_port)); //Синхронно резолвим host:tcp_port в список endpoint'ов 
 																		//(tcp::resolver::results_type) и сохраняем в член — чтобы использовать в async_connect.
 }
 
-void gameClient::start() { //Запуск клиента: установить TCP-соединениеб затем открыть UDP и начать слушать
+void GameClient::start() { //Запуск клиента: установить TCP-соединениеб затем открыть UDP и начать слушать
 	auto self = shared_from_this(); //GameClient управляется shared_ptr, копия self нужнаб чтоб обьект не умерб пока ассинхронные операции в полете
 	net::async_connect(tcp_, tcp_endpoints_, [self](error_code ec, const tcp::endpoint&) { //Ассинхронно подключаемся к первому доступному endpoint из списка
 																						// Лямбда-обработчик вызывается по завершению
@@ -35,8 +35,8 @@ void gameClient::start() { //Запуск клиента: установить T
 void GameClient::stop() { //Флаг остановки(атомарный) - все обработчики проверяют его и не перезапускают операции
 	stopped_ = true;
 	error_code ec;
-	tcp._closed(ec);   //Закрываем оба сокета. ес - чтобы не бросать исключения. Незавершенные ansync-операции получат operation_aborted
-	udp_.closed(ec);
+	tcp_.close(ec);   //Закрываем оба сокета. ес - чтобы не бросать исключения. Незавершенные ansync-операции получат operation_aborted
+	udp_.close(ec);
 }
 
 void GameClient::set_direction(Vector2 dir) { //Вызывается из UP потока: передать направление движения

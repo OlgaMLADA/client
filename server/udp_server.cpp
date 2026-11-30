@@ -38,7 +38,7 @@ void UdpServer::do_receive() {
 void UdpServer::broadcast(const std::vector<std::uint8_t>& snapshot) {
     for (const auto& [id, peer] : peers_) {
         if (!peer.announced) {
-            continue;   /
+            continue;
         }
         error_code ignored;
         socket_.send_to(net::buffer(snapshot), peer.endpoint, 0, ignored);
