@@ -36,7 +36,7 @@ public:
 
 	void start();//Установить TCP-соединение, открыть UDP, начать приём.
 
-	void st_direction(Vector2 dir);//Потокобезопасно (через post) передать направление движения.
+	void set_direction(Vector2 dir);//Потокобезопасно (через post) передать направление движения.
 
 	void stop();//Остановить клиента, закрыть сокеты.
 
@@ -56,7 +56,7 @@ private:
 
 	void announce_udp(); //Отправить 4 байта player_id на UDP-порт сервера (чтобы сервер знал, куда слать снимки).
 
-	void do_recieve_snapshot();//Цикл приёма UDP-снимков.
+	void do_receive_snapshot();//Цикл приёма UDP-снимков.
 
 	//io_context принадлежит main, клиент лишь ссылается.
 	net::io_context& io_; //Ссылка (не владение!). Через post(io_, ...) UI-поток передаёт работу в сетевой поток 
